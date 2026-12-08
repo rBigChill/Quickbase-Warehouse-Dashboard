@@ -1,0 +1,750 @@
+<!doctype html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+
+    <title>Company Name</title>
+    
+    <style>
+        :root{
+            --bg: #0b1220;
+            --panel: #111b2e;
+            --panel2: #17243b;
+            --text: #eef4ff;
+            --muted: #9fb0ca;
+            --border: #2a3953;
+            --good: #21c77a;
+            --warn: #ffff00;
+            --bad: #ff5d68;
+            --rework: #ff9f43;
+            --info:#4da3ff;
+        }
+        
+        * {
+            box-sizing: border-box
+        }
+        
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font: 14px/1.35 Arial,sans-serif
+        }
+    
+        header {
+            position: sticky;
+            top:0;
+            z-index: 10;
+            background: #0d1728;
+            border-bottom: 1px solid var(--border);
+            padding: 16px 20px
+        }
+        
+        .top {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            justify-content: space-between
+        }
+        
+        .title {
+            font-size: 25px;
+            font-weight: 800
+        }
+        
+        .sub, .muted {
+            color: var(--muted)
+        }
+        
+        .clock {
+            text-align: right;
+            font-size: 17px;
+            font-weight: 700
+        }
+        
+        .wrap {
+            padding: 18px;
+            max-width: 1800px;
+            margin: auto
+        }
+        
+        .kpis {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 14px
+        }
+        
+        .kpi, .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px
+        }
+        
+        .kpi {
+            padding: 15px
+        }
+        
+        .kpi.n {
+            font-size: 29px;
+            font-weight: 800;
+            margin-top: 3px
+        }
+        
+        .kpi.label {
+            color: var(--muted);
+            font-weight: 700
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin: 14px 0
+        }
+        
+        button, select {
+            background: var(--panel2);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 9px 11px
+        }
+        
+        button {
+            cursor: pointer
+        }
+        
+        .multi-select {
+            position: relative;
+            min-width: 190px
+        }
+
+        .multi-select-button {
+            width: 100%;
+            min-width: 190px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            text-align: left;
+            background: var(--panel2);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 9px 11px
+        }
+
+        .multi-select-button::after {
+            --content: "&#9662;";
+            content: "v";
+            font-size: 12px;
+            color: var(--muted)
+        }
+
+        .multi-select-menu {
+            display: none;
+            position: absolute;
+            z-index: 100;
+            top: calc(100% + 4px);
+            left: 0;
+            min-width: 240px;
+            max-height: 320px;
+            overflow-y: auto;
+            background: var(--panel2);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            box-shadow: 0 8px 24px rgba(0,0,0,.35);
+            padding: 6px
+        }
+
+        .multi-select.open .multi-select-menu {
+            display: block
+        }
+
+        .multi-select-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            white-space: nowrap
+        }
+
+        .multi-select-option:hover {
+            background: rgba(255,255,255,.08)
+        }
+
+        .multi-select-option input {
+            margin: 0;
+            cursor: pointer
+        }
+
+        .multi-select-divider {
+            border-top: 1px solid var(--border);
+            margin: 5px 0
+        }
+
+        .active {
+            outline: 2px solid var(--info)
+        }
+        
+        .workcenters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(390px, 1fr));
+            gap: 14px
+        }
+        
+        .panel {
+            overflow: hidden
+        }
+        
+        .panel-head {
+            padding: 13px 15px;
+            background: var(--panel2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center
+        }
+        
+        .panel-head h2 {
+            font-size: 17px;
+            margin:0
+        }
+        
+        .count {
+            color: var(--muted)
+        }
+        
+        .cards {
+            padding: 10px;
+            display: grid;
+            gap: 9px
+        }
+        
+        .job {
+            border: 1px solid var(--border);
+            border-left: 6px solid var(--good);
+            border-radius: 8px;
+            padding: 12px;
+            background: #0e1829
+        }
+        
+        .job.warning {
+            border-left-color: var(--warn)
+        }
+        
+        .job.overdue {
+            border-left-color: var(--bad)
+        }
+        
+        .job.rework {
+            border-left-color: var(--rework)}
+        
+        .job.waiting {
+            border-left-color: #7f8da3
+        }
+        
+        .job.staging {
+            border-left-color: var(--bad)
+        }
+        
+        .jobtop {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px
+        }
+        
+        .order {
+            font-size: 18px;
+            font-weight: 800
+        }
+        
+        .order a {
+            color: var(--text);
+            text-decoration: none
+        }
+        
+        .customer {
+            font-weight: 700;
+            margin: 3px 0 8px
+        }
+        
+        .desc {
+            font-size: 15px
+        }
+        
+        .meta {
+            color: var(--muted);
+            margin-top: 6px
+        }
+        
+        .statusrow {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            margin-top: 10px
+        }
+        
+        .status {
+            font-weight: 800
+        }
+        
+        .elapsed {
+            font-size: 21px;
+            font-weight: 800
+        }
+        
+        .empty {
+            padding: 25px;
+            color:var(--muted);
+            text-align: center
+        }
+        
+        #error {
+            display: none;
+            background: #5c2026;
+            border: 1px solid #9e3942;
+            padding:12px;
+            border-radius: 8px;
+            margin-bottom: 12px
+        }
+        
+        footer {
+            color: var(--muted);
+            padding: 18px 2px
+        }
+        
+        @media(max-width:800px){
+            .kpis {
+                grid-template-columns: repeat(2,1fr)
+                
+            }
+            .workcenters{
+                grid-template-columns: 1fr
+            }
+            .clock {
+                display: none
+            }
+        }
+    
+    </style>
+
+</head>
+
+<body>
+
+    <header>
+        <div class="top">
+            <div><div class="title">Company Name</div><div class="sub">The Best Company</div></div>
+            <div class="clock"><div id="clock"></div><div class="sub" id="refreshText">Loading...</div></div>
+        </div>
+    
+    </header>
+
+    <main class="wrap">
+    
+        <div id="error"></div>
+        <section class="kpis">
+            <div class="kpi"><div class="label">ACTIVE</div><div class="n" id="kActive">0</div></div>
+            <div class="kpi"><div class="label">WAITING</div><div class="n" id="kWaiting">0</div></div>
+            <div class="kpi"><div class="label">OVERDUE</div><div class="n" id="kOverdue">0</div></div>
+            <div class="kpi"><div class="label">REWORK</div><div class="n" id="kRework">0</div></div>
+            <div class="kpi"><div class="label">LIVE JOBS</div><div class="n" id="kComplete">0</div></div>
+        </section>
+    
+        <div class="controls">
+            <button class="active" data-status="ALL">ALL</button>
+            <button data-status="IN PROCESS">IN PROCESS</button>
+            <button data-status="WAITING">WAITING</button>
+            <button data-status="OVERDUE">OVERDUE</button>
+            <button data-status="REWORK">REWORK</button>
+            <div class="multi-select" id="wcMultiSelect">
+                <button type="button" class="multi-select-button" id="wcFilterButton">All Work Centers</button>
+                <div class="multi-select-menu" id="wcFilterMenu">
+                    <label class="multi-select-option">
+                        <input type="checkbox" id="wcSelectAll" checked>
+                        <span>All Work Centers</span>
+                    </label>
+                    <div class="multi-select-divider"></div>
+                    <div id="wcFilterOptions"></div>
+                </div>
+            </div>
+            <select id="resourceFilter"><option value="ALL">All Resources</option></select>
+            <button id="refresh">Refresh Now</button>
+        </div>
+    
+        <section id="workcenters" class="workcenters"></section>
+    
+    <footer>Auto-refresh: <span id="intervalLabel"></span>. Data source: Quickbase.</footer>
+    
+    </main>
+
+<script>
+
+    const CONFIG = {
+        REALM_HOSTNAME: "",
+        TABLE_ID: "",
+        TABLE_ALIAS: "",
+        REFRESH_SECONDS: 30,
+        TARGET_MINUTES: 1440,
+        MACHINING_TARGET_MINUTES: 2880,
+        APP_TOKEN: "",
+    
+        FIELDS: {
+            recordId: 3,
+            rework: 6,
+            customer: 27,
+            order: 26,
+            priority: 74,
+            resource: 17,
+            wheel: 35,
+        
+            workCenter: 31,
+            workCenterSorted: 55,
+        
+            size: 57,
+            style: 58,
+            finish: 73,
+        
+            machine: 13,
+            start: 7,
+            end: 8,
+            duration: 9,
+        
+            orderStatus: 32,
+            itemType: 72,
+        
+            mostRecent: 34,
+            duringLast24Hours: 59,
+            status: 61,
+            activeStatus: 63
+        },
+    
+        QUERY: "LIVE_SHOP"
+    };
+    
+    let jobs = [], statusFilter = "ALL", selectedWorkCenters = new Set(), allWorkCentersSelected = true;
+    
+    const F = CONFIG.FIELDS;
+    const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    
+    function xmlEscape(s){
+        return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]));
+    }
+    
+    function xmlField(record,id){
+        if(!id) return null;
+        
+        const f = [...record.getElementsByTagName("f")].find(x => x.getAttribute("id") === String(id));
+    
+        if(!f) return null;
+        
+        return f.textContent ?? null;
+    }
+    
+    function qbDate(v){
+        if(v === null || v === "") return null;
+        
+        const n = Number(v);
+        
+        return Number.isFinite(n) && n > 10000000000 ? new Date(n) : new Date(v);
+    }
+    
+    function qbBool(v){
+        return v === true || v === 1 || ["1", "true", "yes"].includes(String(v??"").trim().toLowerCase());
+    }
+    
+    function minutesSince(v){
+        if(!v) return 0;
+        
+        const d = v instanceof Date ? v : qbDate(v);
+        
+        return d && !isNaN(d) ? Math.max(0, (Date.now()-d.getTime())/60000) : 0;
+    }
+    
+    function fmtMinutes(m){
+        m = Math.max(0, Math.floor(m || 0));
+        
+        const h = Math.floor(m/60), min = m % 60;
+        
+        return h ? `${h}h ${String(min).padStart(2,"0")}m` : `${min}m`;
+    }
+    
+    function statusOf(j){
+        const rw = String(j.rework??"").trim().toLowerCase();
+        
+        if(qbBool(j.rework) || rw === "rework") return "REWORK";
+        if(j.end) return "COMPLETE";
+        if(!j.start) return "WAITING";
+        if(j.target > 0 && j.elapsed > j.target) return "OVERDUE";
+        if(j.target > 0 && j.elapsed >= j.target * .85) return "WARNING";
+        
+        return "IN PROCESS";
+    }
+    
+    function normalize(record){
+        const get = id => xmlField(record,id);
+        const start = qbDate(get(F.start)), end = qbDate(get(F.end));
+        const workCenter = get(F.workCenter) || "Unassigned";
+        const target = workCenter.trim().toLowerCase() === "machining"
+            ? CONFIG.MACHINING_TARGET_MINUTES
+            : CONFIG.TARGET_MINUTES;
+        const j = {
+            id: get(F.recordId),
+            rework: get(F.rework),
+            customer: get(F.customer),
+            order: get(F.order),
+            priority: get(F.priority),
+            resource: get(F.resource),
+            wheel: get(F.wheel),
+            workCenter,
+            size: get(F.size),
+            style: get(F.style),
+            finish: get(F.finish),
+            machine: get(F.machine),
+            start,
+            end,
+            target,
+            qbStatus: get(F.status),
+            activeStatus: get(F.activeStatus),
+            mostRecent: get(F.mostRecent)
+        };
+        
+        j.elapsed = start && !end ? minutesSince(start) : 0;
+        
+        j.status = statusOf(j);
+        
+        return j;
+    }
+    
+    async function loadData(){
+        try{
+            
+            document.getElementById("error").style.display="none";
+            
+            const ids = [...new Set(Object.values(F).filter(Number))];
+            //const query = CONFIG.QUERY === "LIVE_SHOP" ? `{'${F.orderStatus}'.XEX.'Closed'}AND{'${F.itemType}'.EX.'Wheel'}AND{'${F.end}'.EX.''}` : (CONFIG.QUERY || "").trim();
+            const query = CONFIG.QUERY === "LIVE_SHOP" ? `{'${F.itemType}'.EX.'Wheel'}AND{'${F.end}'.EX.''}` : (CONFIG.QUERY || "").trim();
+            const body=`<?xml version="1.0"?><qdbapi>`+ 
+                `<apptoken>${xmlEscape(CONFIG.APP_TOKEN.trim())}</apptoken>`+
+                (query ? `<query>${xmlEscape(query)}</query>` : "")+
+                `<clist>${ids.join(".")}</clist>`+
+                `<slist>${F.workCenterSorted}.${F.start}</slist><options>sortorder-A.D</options>`+
+                `<fmt>structured</fmt><includeRids>1</includeRids></qdbapi>`;
+            const res = await fetch(
+                `https://${CONFIG.REALM_HOSTNAME}/db/${CONFIG.TABLE_ID}`,
+                {
+                    method: "POST",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/xml",
+                        "QUICKBASE-ACTION": "API_DoQuery"
+                    },
+                body
+                });
+        
+            if(!res.ok) throw new Error(`Quickbase HTTP API ${res.status}: ${await res.text()}`);
+            
+            const text = await res.text();
+            const xml = new DOMParser().parseFromString(text,"application/xml");
+            const parseError=xml.querySelector("parsererror");
+            
+            if(parseError) throw new Error("Quickbase returned invalid XML: " + parseError.textContent);
+            
+            const errcode = xml.querySelector("qdbapi > errcode")?.textContent ?? xml.querySelector("errcode")?.textContent;
+            const errtext = xml.querySelector("qdbapi > errtext")?.textContent ?? xml.querySelector("errtext")?.textContent;
+            const errdetail = xml.querySelector("errdetail")?.textContent;
+            
+            if(errcode && errcode!=="0") throw new Error(`Quickbase API error ${errcode}: ${errtext||"Unknown error"}${errdetail?" — "+errdetail:""}`);
+    
+            jobs = [...xml.getElementsByTagName("record")].map(normalize);
+            
+            console.log(`Quickbase returned ${jobs.length} live shop-floor rows.`);
+            
+            render();
+            
+            document.getElementById("refreshText").textContent=`Last Updated at ${new Date().toLocaleTimeString()} | ${jobs.length} Jobs`;
+        } catch(e) {
+            const box=document.getElementById("error"); box.textContent=e.message; box.style.display="block";
+      }
+    }
+    
+    function recordUrl(j){
+      return `https://${CONFIG.REALM_HOSTNAME}/db/${CONFIG.TABLE_ID}?a=dr&rid=${encodeURIComponent(j.id)}`;
+    }
+    
+    function filtered(){
+        const r = document.getElementById("resourceFilter").value;
+
+        return jobs.filter(j => (statusFilter === "ALL" || j.status === statusFilter) &&
+            (allWorkCentersSelected || selectedWorkCenters.has(j.workCenter)) &&
+            (r === "ALL" || j.resource === r));
+    }
+
+    function updateSelect(id,vals,label){
+        const el = document.getElementById(id), old=el.value;
+            el.innerHTML = `<option value="ALL">${label}</option>` + [...vals].sort().map(v=>`<option>${esc(v)}</option>`).join("");
+        
+        if([...el.options].some(o => o.value === old)) el.value=old;
+    }
+    
+    function updateWorkCenterMultiSelect(vals){
+        const options = document.getElementById("wcFilterOptions");
+        const available = [...vals].sort();
+
+        selectedWorkCenters = new Set(
+            [...selectedWorkCenters].filter(wc => available.includes(wc))
+        );
+
+        if(!allWorkCentersSelected && selectedWorkCenters.size === 0){
+            allWorkCentersSelected = true;
+        }
+
+        options.innerHTML = available.map(wc => `
+            <label class="multi-select-option">
+                <input type="checkbox" class="wc-option" value="${esc(wc)}"
+                    ${!allWorkCentersSelected && selectedWorkCenters.has(wc) ? "checked" : ""}>
+                <span>${esc(wc)}</span>
+            </label>
+        `).join("");
+
+        document.querySelectorAll(".wc-option").forEach(box => {
+            box.addEventListener("change", () => {
+                allWorkCentersSelected = false;
+
+                if(box.checked){
+                    selectedWorkCenters.add(box.value);
+                } else {
+                    selectedWorkCenters.delete(box.value);
+                }
+
+                if(selectedWorkCenters.size === 0){
+                    allWorkCentersSelected = true;
+                }
+
+                updateWorkCenterSelectionDisplay();
+                render();
+            });
+        });
+
+        updateWorkCenterSelectionDisplay();
+    }
+
+    function updateWorkCenterSelectionDisplay(){
+        const button = document.getElementById("wcFilterButton");
+        const selectAll = document.getElementById("wcSelectAll");
+        const optionBoxes = [...document.querySelectorAll(".wc-option")];
+
+        selectAll.checked = allWorkCentersSelected;
+
+        if(allWorkCentersSelected){
+            button.textContent = "All Work Centers";
+            optionBoxes.forEach(box => box.checked = false);
+        } else if(selectedWorkCenters.size === 1){
+            button.textContent = [...selectedWorkCenters][0];
+        } else {
+            button.textContent = `${selectedWorkCenters.size} Work Centers`;
+        }
+    }
+
+    function render(){
+        jobs.forEach(j => {
+            if(j.start && !j.end) j.elapsed = minutesSince(j.start);
+            j.status=statusOf(j)
+        });
+        
+        const active = jobs.filter(j => !j.end);
+        
+        document.getElementById("kActive").textContent = active.filter(j => j.status !== "WAITING").length;
+        document.getElementById("kWaiting").textContent = active.filter(j => j.status === "WAITING").length;
+        document.getElementById("kOverdue").textContent = active.filter(j => j.status === "OVERDUE").length;
+        document.getElementById("kRework").textContent = active.filter(j => j.status === "REWORK").length;
+        document.getElementById("kComplete").textContent = jobs.length;
+    
+        updateWorkCenterMultiSelect(new Set(jobs.map(j => j.workCenter).filter(Boolean)));
+        updateSelect("resourceFilter", new Set(jobs.map(j => j.resource).filter(Boolean)), "All Resources");
+    
+        const groups={};
+        
+        filtered().filter(j => !j.end).forEach(j => (groups[j.workCenter]??=[]).push(j));
+        
+        const root = document.getElementById("workcenters");
+        const names = Object.keys(groups).sort();
+        
+        root.innerHTML = names.length?names.map(name => {
+            const list = groups[name].sort((a,b)=>b.elapsed-a.elapsed);
+            return `<article class="panel">
+                <div class="panel-head"><h2>${esc(name).toUpperCase()}</h2><span class="count">${list.length} jobs</span></div>
+                <div class="cards">${list.map(card).join("")}</div>
+                </article>`;
+        }).join(""):`<div class="panel empty">No jobs match the current filters.</div>`;
+    }
+    
+    function card(j){
+        const isStaging = /staging/i.test(String(j.workCenter || ""));
+        const statusClass = j.status === "OVERDUE" ? "overdue" : j.status === "WARNING" ? "warning" : j.status === "REWORK" ? "rework" : j.status === "WAITING" ? "waiting" : "";
+        const cls = [statusClass, isStaging ? "staging" : ""].filter(Boolean).join(" ");
+        const resourceLine = !isStaging && j.resource ? `<div class="meta">Resource: ${esc(j.resource)}</div>` : "";
+        const reworkText = (j.rework === true || String(j.rework).toLowerCase() === "yes") ? "Yes" : "No";
+        return `<div class="job ${cls}">
+            <div class="jobtop">
+            <div class="order"><a href="${recordUrl(j)}" target="_blank">ORDER ${esc(j.order||"")}</a></div>
+            <div class="muted">${esc(j.priority||"")}</div>
+            </div>
+            <div class="desc">${esc(j.wheel||"")}</div>
+            <div class="desc">${esc(j.size||"")}${j.style?` | ${esc(j.style)}`:""}${j.finish?` | ${esc(j.finish)}`:""}</div>
+            <div class="meta">Rework: ${esc(reworkText)}</div>
+            ${resourceLine}
+            <div class="statusrow"><div class="status">${esc(j.status)}</div><div class="elapsed">${fmtMinutes(j.elapsed)}</div></div>
+            </div>`;
+    }
+    
+    document.querySelectorAll("[data-status]").forEach(b => b.onclick=() => {
+        document.querySelectorAll("[data-status]").forEach(x=>x.classList.remove("active"));
+        b.classList.add("active");
+        statusFilter = b.dataset.status;
+        render();
+    });
+    
+    document.getElementById("wcFilterButton").onclick = event => {
+        event.stopPropagation();
+        document.getElementById("wcMultiSelect").classList.toggle("open");
+    };
+
+    document.getElementById("wcFilterMenu").onclick = event => {
+        event.stopPropagation();
+    };
+
+    document.getElementById("wcSelectAll").onchange = event => {
+        if(event.target.checked){
+            allWorkCentersSelected = true;
+            selectedWorkCenters.clear();
+            updateWorkCenterSelectionDisplay();
+            render();
+        }
+    };
+
+    document.addEventListener("click", () => {
+        document.getElementById("wcMultiSelect").classList.remove("open");
+    });
+    
+    document.getElementById("resourceFilter").onchange=render;
+    document.getElementById("refresh").onclick=loadData;
+    document.getElementById("intervalLabel").textContent=CONFIG.REFRESH_SECONDS+" seconds";
+    
+    setInterval(() => {document.getElementById("clock").textContent=new Date().toLocaleString()},1000);
+    setInterval(render,10000);
+    setInterval(loadData,CONFIG.REFRESH_SECONDS*1000);
+    
+    loadData();
+    
+    </script>
+
+</body>
+
+</html>
